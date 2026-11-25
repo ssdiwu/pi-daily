@@ -13,7 +13,13 @@ const sessions = [
 	},
 ];
 
-test('buildDailyReport can use injected session root data', async () => {
+test('buildDailyReport can use injected session root data', async (t) => {
+	const previousLocale = process.env.PI_LOCALE;
+	process.env.PI_LOCALE = 'zh-CN';
+	t.after(() => {
+		if (previousLocale === undefined) delete process.env.PI_LOCALE;
+		else process.env.PI_LOCALE = previousLocale;
+	});
 	const now = new Date('2026-06-24T06:37:30');
 	const { report, markdown } = await buildDailyReport('2026-06-12', {
 		currentCwd: '/repo/pi-daily',

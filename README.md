@@ -8,6 +8,8 @@
   <code>pi install npm:pi-daily</code>
 </p>
 
+English | [简体中文](./README-zh.md)
+
 ## ✨ What it does
 
 | Scenario | Behavior |
@@ -105,6 +107,17 @@ AI reports are grouped by real project directories and concrete work items. Defa
 - `src/redact.ts` redacts obvious secrets.
 - Runtime logic uses direct TypeScript modules throughout the source tree.
 
+## Public contract
+
+- **Extension entry** — `index.ts` registers the `/daily` command; `package.json` registers the extension through `pi.extensions` with `pi.name` set to `daily`.
+- **Command contract** — `/daily` (today), `/daily YYYY-MM-DD` (a specific date), `/daily --project current` (current working directory), `/daily --day-start`, `--since/--until`, `--from/--to` (explicit time windows), `/daily --save` (save the report); natural-language windows such as `昨晚到今天凌晨` and `最近 8 小时`.
+- **Time attribution** — the default window is the calendar day; running the default `/daily` between 00:00 and 05:00 auto-traces `yesterday 05:00 → today 05:00`. A confirmation prompt precedes generation for a natural-language window.
+- **Data boundary** — reads only local session JSONL files, never modifies originals, and never uploads raw session text; only redacted structured facts reach the current conversation model; reports are written to `~/Documents/pi-daily-reports/` only with an explicit `--save`.
+- **Report contract** — grouped by real project directories and concrete work items, preserving progress, outputs, blockers/risks, and follow-ups; default workspace folders are not treated as projects.
+- **Language contract** — 11 languages detected from `PI_LOCALE` > `LC_ALL` > `LANG`; headings, stat lines, AI language instructions, and AI prompt scaffolding are localized.
+- **Model contract** — uses the current conversation model directly, with no separate model configuration or package-level fallback chain; failure falls back to a local rule-based Markdown report.
+- **Implementation map** — module responsibilities are in [src/README.md](src/README.md), test coverage in [tests/README.md](tests/README.md), and the mechanism in [doc/架构/10-系统架构.md](doc/架构/10-系统架构.md).
+
 ## Development
 
 ```bash
@@ -112,6 +125,8 @@ npm install
 npm run check
 npm test
 ```
+
+`npm run verify` runs the type check, unit tests, and the handler smoke test in sequence.
 
 ## Local testing with Pi
 
@@ -150,6 +165,15 @@ If you want to save the report:
 ```text
 /daily --save
 ```
+
+## Contributing
+
+- **Entry points** — `index.ts` and `src/` (implementation; see [src/README.md](src/README.md)), `tests/` (unit tests and handler smoke; see [tests/README.md](tests/README.md)), `README.md` and `README-zh.md` (user documentation), `AGENTS.md` (privacy and engineering boundaries), `doc/README.md` (documentation navigation), `PLAN.md` (current execution state).
+- **Local verification** — `npm run verify` (type check + unit tests + handler smoke). Add a smoke case when the entry point or time parsing changes. If Pi loading or TUI behavior changes, also load the extension temporarily from the checkout and manually verify the target command; state explicitly when no real model call was made.
+- **Documentation sync** — update `README.md` (English) and `README-zh.md` (Chinese) in the same change, keep every technical detail in both, and keep the two pages linked at the top; mechanism changes go to `doc/架构/`, product-principle changes to `doc/规格/`.
+- **Change log** — daily user-perceivable entries are recorded in `CHANGELOG-zh.md` in this repository and mirrored into the English `CHANGELOG.md` when a release is prepared; both changelogs and both READMEs ship in the npm package.
+- **Packaging check** — before publishing, run `npm pack --dry-run --ignore-scripts --json` and confirm the tarball contains `README.md`, `README-zh.md`, `CHANGELOG.md`, and `CHANGELOG-zh.md`.
+- **Boundaries** — read only local sessions; raw JSONL, prompts, model output, paths, and sensitive content must not be uploaded, logged, or used in test fixtures; keep the report's consumable structure and make saving predictable and idempotent.
 
 ## Project structure
 
