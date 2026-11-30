@@ -168,7 +168,7 @@ If you want to save the report:
 
 ## Contributing
 
-- **Entry points** — `index.ts` and `src/` (implementation; see [src/README.md](src/README.md)), `tests/` (unit tests and handler smoke; see [tests/README.md](tests/README.md)), `README.md` and `README-zh.md` (user documentation), `AGENTS.md` (privacy and engineering boundaries), `doc/README.md` (documentation navigation), `PLAN.md` (current execution state).
+- **Entry points** — `index.ts` and `src/` (implementation; see [src/README.md](src/README.md)), `tests/` (unit tests and handler smoke; see [tests/README.md](tests/README.md)), `README.md` and `README-zh.md` (user documentation), `AGENTS.md` (privacy and engineering boundaries), `doc/README.md` (documentation navigation), `PROGRESS.md` (current execution state).
 - **Local verification** — `npm run verify` (type check + unit tests + handler smoke). Add a smoke case when the entry point or time parsing changes. If Pi loading or TUI behavior changes, also load the extension temporarily from the checkout and manually verify the target command; state explicitly when no real model call was made.
 - **Documentation sync** — update `README.md` (English) and `README-zh.md` (Chinese) in the same change, keep every technical detail in both, and keep the two pages linked at the top; mechanism changes go to `doc/架构/`, product-principle changes to `doc/规格/`.
 - **Change log** — daily user-perceivable entries are recorded in `CHANGELOG-zh.md` in this repository and mirrored into the English `CHANGELOG.md` when a release is prepared; both changelogs and both READMEs ship in the npm package.

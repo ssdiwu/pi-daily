@@ -168,7 +168,7 @@ pi -e ./index.ts
 
 ## 贡献
 
-- **入口**：`index.ts`、`src/`（实现，模块职责见 [src/README.md](src/README.md)）、`tests/`（单元测试与 handler smoke，见 [tests/README.md](tests/README.md)）、`README.md` 与 `README-zh.md`（用户文档）、`AGENTS.md`（隐私与工程边界）、`doc/README.md`（文档导航）、`PLAN.md`（当前执行状态）。
+- **入口**：`index.ts`、`src/`（实现，模块职责见 [src/README.md](src/README.md)）、`tests/`（单元测试与 handler smoke，见 [tests/README.md](tests/README.md)）、`README.md` 与 `README-zh.md`（用户文档）、`AGENTS.md`（隐私与工程边界）、`doc/README.md`（文档导航）、`PROGRESS.md`（当前执行状态）。
 - **本地验证**：`npm run verify`（类型检查 + 单元测试 + handler smoke）。入口或时间解析变化时补对应 smoke case；Pi 加载或 TUI 行为变化还需从当前仓库临时加载扩展并人工验证目标命令，未做真实模型调用时明确说明。
 - **文档同步**：同一次改动里更新 `README.md`（英文）与 `README-zh.md`（中文），两版保留全部技术细节，并保持页面顶部互链；机制变化同步 `doc/架构/`，原则变化同步 `doc/规格/`。
 - **变更记录**：日常把用户可感知的变化写入本仓 `CHANGELOG-zh.md`，准备发布时按版本同步进英文 `CHANGELOG.md`；两份 changelog 与两版 README 都随 npm 包发布。

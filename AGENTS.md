@@ -3,7 +3,7 @@
 ## 文件职责与阅读顺序
 
 - 本文件只记录每日报告扩展长期隐私、数据和交付边界，不保存当前路线图、实现技巧或发版步骤。
-- 修改前读取 `README.md`、`README-zh.md`、`PLAN.md`（当前执行状态）、`doc/README.md`、目标目录 README、`package.json`、实现与测试；当前行为以代码和验证为准。
+- 修改前读取 `README.md`、`README-zh.md`、`PROGRESS.md`（当前执行状态）、`doc/README.md`、目标目录 README、`package.json`、实现与测试；当前行为以代码和验证为准。
 - `README.md` 是英文入口，`README-zh.md` 是中文入口，两份在顶部互链，内容保持语义同步；参数、时间归属、隐私、保存路径、报告 schema 或运行入口变化时，在同一次改动中更新两版，保留全部技术细节。
 
 ## 数据与隐私边界
@@ -37,6 +37,6 @@ npm run verify
 - 两份变更日志都在本 GitHub 仓库维护：`CHANGELOG.md` 是英文发布记录，`CHANGELOG-zh.md` 是中文日常记录；两份只写用户可感知事实，不写验证日志、内部过程或纯文档整理。
 - 日常用中文把已完成的用户可感知变化写入 `CHANGELOG-zh.md`；准备发布（release）时按版本把同一版本的用户可感知条目同步进英文 `CHANGELOG.md`，两份都保留该版本记录，并核对版本、日期与 issue 链接。
 - `README.md` 是英文默认版（npm 默认展示），`README-zh.md` 是同包附带的中文版；两份 README 与两份 changelog 都随 npm 包发布。发布前用 `npm pack --dry-run --ignore-scripts --json` 核对清单包含 `README.md`、`README-zh.md`、`CHANGELOG.md`、`CHANGELOG-zh.md`。
-- 内部文件（`doc/`、`AGENTS.md`、`PLAN.md` 等）无需全译，保留中文及历史；对外部贡献者仍生效的约束写在英文 README 贡献入口，并注明出处。
+- 内部文件（`doc/`、`AGENTS.md`、`PROGRESS.md` 等）无需全译，保留中文及历史；对外部贡献者仍生效的约束写在英文 README 贡献入口，并注明出处。
 - `CHANGELOG.md` 只记录用户可感知变化，不写验证日志、内部推翻项或纯文档整理。
 - 未经用户明确要求，不执行 commit、push、tag、npm publish 或写入用户报告目录。
