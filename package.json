@@ -1,6 +1,6 @@
 {
   "name": "pi-daily",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Daily work reports for Pi from local session activity.",
   "type": "module",
   "keywords": [
