@@ -1,5 +1,5 @@
 import { promises as fs } from "node:fs";
-import os from "node:os";
+import { getAgentDir, parseArgs, SettingsManager, type ExtensionContext } from "@earendil-works/pi-coding-agent";
 import path from "node:path";
 
 import type { ParsedSession, ScanError, SessionEntry, SessionFile, SessionHeader } from "./types.ts";
@@ -16,8 +16,32 @@ export interface ScanSessionsResult {
 	errors: ScanError[];
 }
 
-export function getDefaultSessionRoot(homeDir = os.homedir()): string {
-	return path.join(homeDir, ".pi", "agent", "sessions");
+interface SessionRootOptions {
+	sessionRoot?: string;
+	sessionManager?: ExtensionContext["sessionManager"];
+	agentDir?: string;
+	cwd?: string;
+	args?: string[];
+	/** 项目设置是否已信任；未信任时不得读取项目的 sessionDir 设置。 */
+	projectTrusted?: boolean;
+}
+
+export function resolveSessionRoot(options: SessionRootOptions = {}): string {
+	if (options.sessionRoot) return options.sessionRoot;
+	// The extension context exposes a read-only type. Pi 1.8 passes the actual manager.
+	const manager = options.sessionManager;
+	if (manager && "getCustomSessionDir" in manager && typeof manager.getCustomSessionDir === "function") {
+		const custom = manager.getCustomSessionDir();
+		if (custom) return path.resolve(custom);
+	}
+	const cwd = options.cwd ?? process.cwd();
+	const override = parseArgs(options.args ?? process.argv.slice(2)).sessionDir || process.env.PI_CODING_AGENT_SESSION_DIR;
+	const agentDir = options.agentDir ?? getAgentDir();
+	const settings = override
+		? SettingsManager.inMemory({ sessionDir: override })
+		: SettingsManager.create(cwd, agentDir, { projectTrusted: options.projectTrusted ?? false });
+	const custom = settings.getSessionDir();
+	return custom ? path.resolve(cwd, custom) : path.resolve(agentDir, "sessions");
 }
 
 async function pathExists(targetPath: string): Promise<boolean> {
@@ -50,7 +74,7 @@ async function collectJsonlFiles(directory: string, files: string[] = []): Promi
 	return files;
 }
 
-export async function findSessionFiles(sessionRoot = getDefaultSessionRoot()): Promise<string[]> {
+export async function findSessionFiles(sessionRoot = resolveSessionRoot()): Promise<string[]> {
 	if (!(await pathExists(sessionRoot))) {
 		return [];
 	}
@@ -73,7 +97,8 @@ export function parseSessionJsonl(content: string): ParsedSession {
 			continue;
 		}
 		try {
-			entries.push(toSessionEntry(JSON.parse(line)));
+			const entry = toSessionEntry(JSON.parse(line));
+			if (entry.type !== "usage") entries.push(entry);
 		} catch (error) {
 			errors.push({ line: index + 1, error: error instanceof Error ? error.message : String(error) });
 		}
@@ -91,7 +116,7 @@ export async function readSessionFile(file: string): Promise<SessionFile> {
 }
 
 export async function scanSessions(options: ScanSessionsOptions = {}): Promise<ScanSessionsResult> {
-	const sessionRoot = options.sessionRoot || getDefaultSessionRoot();
+	const sessionRoot = resolveSessionRoot(options);
 	const files = options.files || (await findSessionFiles(sessionRoot));
 	const sessions: SessionFile[] = [];
 	const errors: ScanError[] = [];

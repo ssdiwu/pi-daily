@@ -51,7 +51,8 @@ Pi 已经把会话活动保存在本机。`pi-daily` 读取这些会话文件并
 
 ## 隐私模型
 
-- 只读取本机 `~/.pi/agent/sessions/**/*.jsonl`。
+- 只读取本机 `<sessionRoot>/**/*.jsonl`。
+- Pi 依次按 `--session-dir`、`PI_CODING_AGENT_SESSION_DIR`、`sessionDir` 设置选择会话目录。默认扫描 `<agentDir>/sessions`，可通过 `--agent-dir` 或 `PI_CODING_AGENT_DIR` 切换 agent 目录。报告跳过缓存预热等独立 `usage` 条目，保持对话活动统计口径一致。
 - 不修改原始会话文件。
 - 不上传原始会话文本。
 - 只把脱敏后的结构化事实发送给当前会话模型。

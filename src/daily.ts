@@ -1,6 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 
+import { resolveSessionRoot } from "./session-scan.ts";
 import { parseDailyArgs } from "./args.ts";
 import { summarizeReportWithAI } from "./ai-summary.ts";
 import { detectLocale } from "./locale.ts";
@@ -16,7 +17,12 @@ export async function buildDailyReport(rawArgs = "", runtime: BuildDailyRuntime 
 		window: options.window,
 		project: options.project,
 		currentCwd: runtime.currentCwd || "",
-		sessionRoot: runtime.sessionRoot,
+		sessionRoot: resolveSessionRoot({
+			sessionRoot: runtime.sessionRoot,
+			sessionManager: runtime.ctx?.sessionManager,
+			cwd: runtime.ctx?.cwd,
+			projectTrusted: runtime.ctx?.isProjectTrusted?.(),
+		}),
 		now: runtime.now,
 	});
 	const fallbackMarkdown = renderMarkdownReport(report, locale);

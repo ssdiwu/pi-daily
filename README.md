@@ -51,7 +51,8 @@ Pi already stores session activity locally. `pi-daily` reads those session files
 
 ## Privacy model
 
-- Reads local `~/.pi/agent/sessions/**/*.jsonl`.
+- Reads local `<sessionRoot>/**/*.jsonl`.
+- Pi selects session storage with `--session-dir`, then `PI_CODING_AGENT_SESSION_DIR`, then the `sessionDir` setting. The default is `<agentDir>/sessions`, where `--agent-dir` or `PI_CODING_AGENT_DIR` can select a separate agent directory. Reports skip standalone `usage` entries such as cache warming to keep conversation activity statistics comparable.
 - Does not modify original session files.
 - Does not upload raw session text.
 - Sends only redacted structured facts to the current conversation model.
