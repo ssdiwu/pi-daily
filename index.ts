@@ -2,7 +2,7 @@ import { parseDailyArgsAsync } from "./src/args.ts";
 import { buildDailyReport, saveDailyReport } from "./src/daily.ts";
 import type { ReportStats } from "./src/types.ts";
 
-const PI_DAILY_BUILD = "0.1.4";
+const PI_DAILY_BUILD = "0.1.5";
 
 interface DailyReportDetails {
 	build: string;

@@ -2,8 +2,8 @@ const SECRET_PATTERNS: RegExp[] = [
 	/AKIA[0-9A-Z]{16}/g,
 	/sk-[A-Za-z0-9_-]{20,}/g,
 	/(Bearer\s+)[A-Za-z0-9._~+/-]+=*/gi,
-	/(api[_-]?key\s*[=:]\s*)["']?[^\s"']+/gi,
-	/([A-Z0-9_]*(?:TOKEN|SECRET|PASSWORD|PRIVATE_KEY)[A-Z0-9_]*\s*=\s*)[^\s]+/gi,
+	/(api[_-]?key\s*[=:]\s*)["']?[^\s"'&)]+/gi,
+	/([A-Z0-9_]*(?:TOKEN|SECRET|PASSWORD|PRIVATE_KEY)[A-Z0-9_]*\s*=\s*)[^\s&)]+/gi,
 	/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,
 ];
 

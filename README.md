@@ -56,7 +56,7 @@ Pi already stores session activity locally. `pi-daily` reads those session files
 - Does not modify original session files.
 - Does not upload raw session text.
 - Sends only redacted structured facts to the current conversation model.
-- Redacts common secrets before rendering output.
+- Redacts common secrets before rendering output; the AI-generated report body and the local fallback both pass through the same exit.
 - Saves reports only when explicitly requested with `--save`.
 
 ## AI summary model

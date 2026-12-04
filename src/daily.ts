@@ -5,9 +5,19 @@ import { resolveSessionRoot } from "./session-scan.ts";
 import { parseDailyArgs } from "./args.ts";
 import { summarizeReportWithAI } from "./ai-summary.ts";
 import { detectLocale } from "./locale.ts";
+import { redactText } from "./redact.ts";
 import { generateDailyReportModel, getDefaultReportPath } from "./report-model.ts";
 import { renderMarkdownReport } from "./markdown-render.ts";
 import type { BuildDailyResult, BuildDailyRuntime } from "./types.ts";
+
+/**
+ * The report's final exit. Every path (local fallback and AI summary) must pass
+ * through here: the AI body is model output and never reaches
+ * renderMarkdownReport, so redacting per-source left it unredacted.
+ */
+export function redactReportMarkdown(markdown: string): string {
+	return redactText(markdown);
+}
 
 export async function buildDailyReport(rawArgs = "", runtime: BuildDailyRuntime = {}): Promise<BuildDailyResult> {
 	const options = runtime.options || parseDailyArgs(rawArgs, runtime.now || new Date());
@@ -27,15 +37,18 @@ export async function buildDailyReport(rawArgs = "", runtime: BuildDailyRuntime 
 	});
 	const fallbackMarkdown = renderMarkdownReport(report, locale);
 	if (!runtime.ctx) {
-		return { options, report, markdown: fallbackMarkdown, source: "fallback", errors: [] };
+		return { options, report, markdown: redactReportMarkdown(fallbackMarkdown), source: "fallback", errors: [] };
 	}
 	const aiResult = await summarizeReportWithAI(report, runtime.ctx, locale);
-	const errors = aiResult.errors || [];
+	// Errors reach the same two user-visible exits as the body (ui.notify and
+	// message details), so they are redacted at the same point as the markdown.
+	const errors = (aiResult.errors || []).map((entry) => redactText(entry));
 	const diagnostic = errors.length > 0 ? `\n\n---\n\n> pi-daily AI summary fallback: ${errors.join("; ")}` : "";
+	const markdown = redactReportMarkdown(aiResult.markdown || `${fallbackMarkdown.trim()}${diagnostic}\n`);
 	return {
 		options,
 		report,
-		markdown: aiResult.markdown || `${fallbackMarkdown.trim()}${diagnostic}\n`,
+		markdown,
 		source: aiResult.source,
 		model: aiResult.model,
 		errors,
