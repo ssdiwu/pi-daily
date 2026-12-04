@@ -4,6 +4,15 @@ This project follows the basic format of [Keep a Changelog](https://keepachangel
 
 For new releases, use headings in the format `## [x.y.z] - YYYY-MM-DD`. When an entry can be linked unambiguously to a GitHub issue, append `(#xx)`. Historical entries keep their original heading format.
 
+## [Unreleased]
+
+### Fixed
+
+- The AI-generated report body now passes through the same redaction exit as the local fallback; previously only the fallback was redacted, so secrets echoed by the model could be written into the report.
+- Failure reasons are redacted as well, because they reach the status line and the message details.
+- Redaction no longer swallows sibling query parameters or the closing paren of a URL.
+- The `build` field in the `/daily` details no longer stays at 0.1.4.
+
 ## [0.1.5] - 2026-12-04
 
 - When using a separate agent directory or a custom session directory, the report scans that directory. Standalone usage records such as cache warm-up are not counted as conversation activity.
